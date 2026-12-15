@@ -7,8 +7,6 @@ OrbitScope is a desktop application built using C++ and OpenGL for viewing live 
 </p>
 <p align="center">
   <img src="images/image2.png" alt="OrbitScope asteroid mode" width="49%" />
-  &nbsp;
-  <img src="images/image3.png" alt="OrbitScope screenshot" width="49%" />
 </p>
 
 ## Key Features
