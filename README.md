@@ -20,10 +20,10 @@ OrbitScope is a desktop application built using C++ and OpenGL for viewing live 
 
 ## Technologies Used
 
-- **C++** and **C++ standard threading**: Background loading of asteroid data so the app never freezes
+- **C++** and **C++ standard threading**
 - **OpenGL** with multisampled anti-aliasing
-- **MongoDB C++ Driver (mongocxx / bsoncxx)**: Compiled from source via vcpkg
-- **NASA JPL Small-Body Database Close Approach API** and **NASA Small-Body Database API**: Live asteroid data sources
+- **MongoDB C++ Driver (mongocxx / bsoncxx)**
+- **NASA JPL Small-Body Database Close Approach API** and **NASA Small-Body Database API**
 - **GLAD**: OpenGL function loader
 - **GLM**: Vector and matrix math
 - **Dear ImGui**: All on-screen panels and buttons
@@ -31,7 +31,7 @@ OrbitScope is a desktop application built using C++ and OpenGL for viewing live 
 
 ## Note on scale
 
-Planet sizes and orbital distances in the main view are deliberately not astronomically exact, real distances between planets are so vast that an exact model makes every planet an invisible dot. Instead, planets are spaced out generously and readably, the same tradeoff most solar system illustrations make. Asteroid mode, by contrast, positions the featured planet and its real asteroids using genuine AU-based coordinates from JPL, so that a real close approach is shown at its real relative distance from the planet.
+Planet sizes and orbital distances in the main view are not astronomically exact, real distances between planets are so vast that an exact model makes every planet an invisible dot. Instead, planets are spaced out generously and readably
 
 ## Prerequisites
 
