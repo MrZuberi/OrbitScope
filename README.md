@@ -4,12 +4,10 @@ OrbitScope is a desktop application built using C++ and OpenGL for viewing live 
 
 ## Key Features
 
-- **Clean Overview**: The Sun and all eight planets, plus their orbit paths, always visible on launch
 - **Textured, Self-Rotating Planets**: Earth, Mars, Jupiter, and every other planet render with real surface imagery and spin on their own axis
 - **Asteroid Mode**: Press T to isolate a single planet, starting with Earth. Only that planet, its real position, and the real orbital paths of every asteroid currently approaching it are shown
 - **Never Lose the Planet**: When you're zoomed into a single asteroid at true scale, an on-screen arrow points toward the planet whenever it drifts out of view, so you can always find your way back
 - **Live Data, Loaded in the Background**: Fetching real close-approach and orbital data from JPL never freezes the app, it loads on a background thread while you keep flying around
-- **MongoDB-Backed Persistence**: Planetary data is loaded from MongoDB on startup, with automatic seeding of default data if the database is empty
 
 ## Technologies Used
 
@@ -22,7 +20,7 @@ OrbitScope is a desktop application built using C++ and OpenGL for viewing live 
 - **Dear ImGui**: All on-screen panels and buttons
 - **stb_image**: Planet, ring, and asteroid texture loading
 
-## A note on scale
+## Note on scale
 
 Planet sizes and orbital distances in the main view are deliberately not astronomically exact, real distances between planets are so vast that an exact model makes every planet an invisible dot. Instead, planets are spaced out generously and readably, the same tradeoff most solar system illustrations make. Asteroid mode, by contrast, positions the featured planet and its real asteroids using genuine AU-based coordinates from JPL, so that a real close approach is shown at its real relative distance from the planet.
 
@@ -74,32 +72,6 @@ Run from the project root, not from inside `build/`, since shaders and textures 
 | Up / Down | (Asteroid mode) pick an asteroid; camera centers on it |
 | H | Print controls to console |
 | Escape | Quit |
-
-## How It Works
-
-This section walks through the codebase in the order it was actually built
-
-1. [`src/main.cpp`](https://github.com/MrZuberi/OrbitScope/blob/main/src/main.cpp) creates the single `Application` object and starts its run loop. This is the entire entry point of the program.
-2. [`src/application/Application.h`](https://github.com/MrZuberi/OrbitScope/blob/main/src/application/Application.h) declares the `Application` class, the central hub that owns the window, every subsystem, and the main loop, and defines the shape of the whole program.
-3. [`src/rendering/Shader.cpp`](https://github.com/MrZuberi/OrbitScope/blob/main/src/rendering/Shader.cpp) compiles and links the GLSL shader programs the graphics card runs to turn 3D points into colored pixels.
-4. [`src/rendering/Renderer.cpp`](https://github.com/MrZuberi/OrbitScope/blob/main/src/rendering/Renderer.cpp), see `BuildSphereMesh` near the top, builds the reusable sphere shape every planet and asteroid marker is drawn from, and the functions below it (`BuildOrbitMesh`, `BuildStarMesh`, `BuildRingMesh`, `BuildAsteroidMeshes`) build every other shape used in the scene.
-5. [`src/models/Planet.cpp`](https://github.com/MrZuberi/OrbitScope/blob/main/src/models/Planet.cpp) defines what a single planet knows about itself, its size, color, texture, and how to turn that into a position and a model matrix at a given moment in time.
-6. [`src/models/SolarSystem.cpp`](https://github.com/MrZuberi/OrbitScope/blob/main/src/models/SolarSystem.cpp), see `GetDefaultRecords`, is where every planet's actual numbers live, radius, curated overview distance, real AU distance, texture path, and rotation period.
-7. [`src/rendering/Camera.cpp`](https://github.com/MrZuberi/OrbitScope/blob/main/src/rendering/Camera.cpp) is the free-flight camera, tracking a position and facing direction from raw mouse and keyboard input, plus `SetPositionAndTarget`, the one-time snap used whenever the app centers on a planet or asteroid.
-8. [`src/simulation/Simulation.cpp`](https://github.com/MrZuberi/OrbitScope/blob/main/src/simulation/Simulation.cpp) tracks simulated elapsed time independently of real time, this is the one number that pause, speed, and reset all change.
-9. [`src/simulation/OrbitCalculator.cpp`](https://github.com/MrZuberi/OrbitScope/blob/main/src/simulation/OrbitCalculator.cpp) turns a planet's distance, period, and the simulation's elapsed time into an actual circular position, the core orbital math for the overview.
-10. [`src/data/MongoEnvironment.cpp`](https://github.com/MrZuberi/OrbitScope/blob/main/src/data/MongoEnvironment.cpp) and [`src/data/MongoRepository.cpp`](https://github.com/MrZuberi/OrbitScope/blob/main/src/data/MongoRepository.cpp) are the only files in the project that talk to MongoDB directly, everything else asks these to do it on their behalf.
-11. [`src/data/PlanetRepository.cpp`](https://github.com/MrZuberi/OrbitScope/blob/main/src/data/PlanetRepository.cpp) knows how to turn a `Planet`'s data into a MongoDB document and back again, and seeds the database with defaults the first time it runs.
-12. [`resources/shaders/fragment.glsl`](https://github.com/MrZuberi/OrbitScope/blob/main/resources/shaders/fragment.glsl) is where the actual lighting math lives, ambient, diffuse, specular highlight, and rim light, computed per pixel on the graphics card.
-13. [`src/models/AsteroidRecord.h`](https://github.com/MrZuberi/OrbitScope/blob/main/src/models/AsteroidRecord.h) and [`src/models/AsteroidOrbitalElements.h`](https://github.com/MrZuberi/OrbitScope/blob/main/src/models/AsteroidOrbitalElements.h) define the plain data an asteroid carries, including its real orbital elements when available.
-14. [`src/data/AsteroidClient.cpp`](https://github.com/MrZuberi/OrbitScope/blob/main/src/data/AsteroidClient.cpp) fetches the live list of asteroids currently making a close approach to any planet from JPL's Close Approach API.
-15. [`src/data/SBDBClient.cpp`](https://github.com/MrZuberi/OrbitScope/blob/main/src/data/SBDBClient.cpp) fetches a specific asteroid's real orbital elements, semi-major axis, eccentricity, inclination, from JPL's Small-Body Database API.
-16. [`src/simulation/KeplerOrbitCalculator.cpp`](https://github.com/MrZuberi/OrbitScope/blob/main/src/simulation/KeplerOrbitCalculator.cpp) solves Kepler's equation to turn a real asteroid's orbital elements into an actual 3D position and a full elliptical path at any point in time.
-17. [`src/simulation/AsteroidFilter.cpp`](https://github.com/MrZuberi/OrbitScope/blob/main/src/simulation/AsteroidFilter.cpp) and [`src/simulation/AsteroidListState.cpp`](https://github.com/MrZuberi/OrbitScope/blob/main/src/simulation/AsteroidListState.cpp) narrow the full asteroid list down to one planet and track which one is currently selected.
-18. [`src/simulation/AsteroidPositioner.cpp`](https://github.com/MrZuberi/OrbitScope/blob/main/src/simulation/AsteroidPositioner.cpp) places asteroids that have no published orbital elements at a plausible, consistent marker position near their target planet instead.
-19. [`src/rendering/ImGuiLayer.cpp`](https://github.com/MrZuberi/OrbitScope/blob/main/src/rendering/ImGuiLayer.cpp) sets up Dear ImGui and chains its input handling alongside the app's own camera controls, this is what makes every on-screen panel and button actually work.
-20. [`src/rendering/Texture.cpp`](https://github.com/MrZuberi/OrbitScope/blob/main/src/rendering/Texture.cpp) loads an image file from disk onto the graphics card as a texture, with a graceful fallback if the file is missing.
-21. [`src/application/Application.cpp`](https://github.com/MrZuberi/OrbitScope/blob/main/src/application/Application.cpp), see `AsteroidLoadWorker` and `PollAsteroidLoad`, runs the live asteroid fetch on a background thread so the app never freezes while waiting on the network, and `RenderUI` at the bottom draws every panel, the asteroid list, and the off-screen planet arrow.
 
 ## Project Structure
 
