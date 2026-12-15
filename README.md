@@ -2,6 +2,16 @@
 
 OrbitScope is a desktop application built using C++ and OpenGL for viewing live asteroids around all planets in our solar system. It opens on a view of the Sun and all eight planets with their orbit paths, then lets you switch into a focused asteroid mode that isolates a single planet and shows real, live asteroids currently approaching it, using data from NASA and JPL
 
+<p align="center">
+  <img src="images/image1.png" alt="OrbitScope solar system view" width="800" />
+</p>
+
+<p align="center">
+  <img src="images/image2.png" alt="OrbitScope asteroid mode" width="49%" />
+  &nbsp;
+  <img src="images/image3.png" alt="OrbitScope screenshot" width="49%" />
+</p>
+
 ## Key Features
 
 - **Textured, Self-Rotating Planets**: Earth, Mars, Jupiter, and every other planet render with real surface imagery and spin on their own axis
